@@ -57,3 +57,6 @@ compilación o ejecución, actualizar dicho archivo.
 4. ¿Por qué el procesador original dificulta la extensión?
 5. ¿Cómo ayuda el polimorfismo a incorporar nuevos métodos? 
 6. ¿Todo if o switch implica una violación de OCP? Justifica.
+7. Por qué Penguin incumple LSP aunque Java permita la herencia?
+8. ¿Por qué instanceof no corrige el problema de diseño del ejemplo?
+9. Si una operación garantiza devolver un valor no negativo y un subtipo devuelve un valor negativo para una entrada válida, ¿qué parte del contrato incumple?
