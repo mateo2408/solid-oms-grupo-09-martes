@@ -20,7 +20,7 @@ comportamiento funcional.
 | Principio | Violación identificada | Solución implementada | Beneficio obtenido |
 |-----------|------------------------|-----------------------|--------------------|
 | SRP       | OrderService coordinaba pedidos y también generaba facturas y componía/enviaba notificaciones, responsabilidades con razones de cambio distintas.|La generación de facturas se trasladó a InvoiceGenerator y la composición/envío de notificaciones a OrderNotificationService; OrderService conserva la coordinación del procesamiento.|El formato de factura y los mensajes o canales de notificación pueden cambiar sin modificar OrderService ni afectar el flujo de pedidos.|
-| OCP       | DiscountCalculator seleccionaba el porcentaje con condicionales por tipo de cliente, por lo que añadir una categoría exigía modificar la lógica estable.|Se definió DiscountPolicy y se separaron las políticas REGULAR, PREMIUM y OTHER; DiscountCalculator recibe políticas configurables. VIP se añadió registrando VipDiscountPolicy, sin modificar el algoritmo de cálculo.|Se pueden añadir políticas sin editar el cálculo ni alterar el comportamiento existente; los cuatro porcentajes se verifican con test/DiscountPolicyTest.java.|
+| OCP       | DiscountCalculator seleccionaba el porcentaje con condicionales por tipo de cliente, por lo que añadir una categoría exigía modificar la lógica estable.|Se definió DiscountPolicy y se separaron las políticas REGULAR, PREMIUM y OTHER; DiscountCalculator recibe políticas configurables. VIP se añadió registrando VipDiscountPolicy, sin modificar el algoritmo de cálculo.|Se pueden añadir políticas sin editar el cálculo ni alterar el comportamiento existente; los cuatro porcentajes se verifican con test/OMS/DiscountPolicyTest.java.|
 | LSP       | Payment documentaba que toda modalidad cobraba el importe completo, pero DeferredPayment devolvía cero y OrderService necesitaba identificar ese subtipo; el contrato no representaba el comportamiento de negocio.|Se definió un contrato común: pay acepta importes no negativos y devuelve un cobro inmediato entre cero y el importe solicitado. La implementación base valida ese rango; CreditCardPayment cobra el total y DeferredPayment cobra cero. OrderService invoca únicamente el contrato.|Los consumidores pueden procesar ambas modalidades de forma polimórfica y confiar en el rango del cobro, mientras el pago diferido sigue siendo válido sin comprobaciones de tipos concretos.|
 | ISP       | NotificationService agrupaba correo, SMS y push, pero EmailNotification y el componente de confirmación solo soportan/usan correo; esto obligaba a declarar capacidades no disponibles y exponía operaciones innecesarias al consumidor.|Se segregó el contrato en EmailNotificationChannel, SmsNotificationChannel y PushNotificationChannel. EmailNotification implementa únicamente el canal de correo y OrderNotificationService depende solo de EmailNotificationChannel.|Los consumidores solo conocen las operaciones que usan y cada canal puede evolucionar o implementarse independientemente, sin métodos que fallen por capacidad no soportada; la confirmación por correo se conserva.|
 | DIP       | OrderService dependía directamente de MemoryOrderRepository y lo creaba internamente, acoplando el procesamiento a una sola estrategia de almacenamiento.|Se introdujo el contrato OrderRepository para guardar y consultar pedidos; MemoryOrderRepository y SortedOrderRepository lo implementan. OrderService recibe el repositorio mediante su constructor y Main configura explícitamente el almacenamiento en memoria.|La lógica de pedidos funciona con mecanismos de almacenamiento sustituibles sin cambios; ambas implementaciones conservan la consulta por ID y devuelven null para pedidos inexistentes.|
@@ -50,7 +50,17 @@ Consultar el archivo GUIA_EJECUCION.md.
 Si la refactorización requiere cambios en los comandos de
 compilación o ejecución, actualizar dicho archivo.
 
-## 7. Preguntas
+## 7. Organización del código
+
+| Carpeta | Contenido | Punto de entrada |
+|---|---|---|
+| `src/birds` | Sistema de aves y comportamiento de vuelo | `BirdSystemMain` |
+| `src/work` | Sistema de trabajadores, trabajo y alimentación | `WorkSystemMain` |
+| `src/OMS` | Aplicación OMS y demás ejemplos | `OMS.Main` |
+
+Cada carpeta tiene su propio punto de entrada. Las clases de inicio tienen nombres distintos para permitir compilar todo el código junto sin conflictos.
+
+## 8. Preguntas
 1. ¿Por qué OrderService incumplía SRP, aunque funcionaba correctamente?
 2. ¿Qué clase debería modificarse ahora para cambiar el formato de una factura?
 3. ¿Una clase con varios métodos necesariamente incumple SRP? Justifica tu respuesta.

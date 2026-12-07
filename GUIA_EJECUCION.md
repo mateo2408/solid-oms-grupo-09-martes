@@ -23,62 +23,72 @@ git --version
 
 Si `javac` no está disponible, comprueba que tienes un JDK instalado y configurado en PATH.
 
-## 2. Compilación de la aplicación
+## 2. Compilación y ejecución de los tres sistemas
 
-Crea la carpeta de salida una sola vez (omite este comando si ya existe):
-
-```sh
-mkdir out
-```
-
-Compila el proyecto:
+Cada carpeta contiene un sistema independiente y su propio punto de entrada; compílalos en directorios de salida separados:
 
 ```sh
-javac -d out -sourcepath src src/Main.java
+mkdir -p out/birds out/work out/OMS
 ```
 
-- `-d out`: ubicación de los archivos compilados `.class`.
-- `-sourcepath src`: ubicación de los archivos fuente referenciados.
-- `src/Main.java`: clase de entrada de la aplicación.
-
-Una compilación correcta normalmente no muestra mensajes.
-
-## 3. Ejecución de la aplicación
+### Sistema de aves
 
 ```sh
-java -cp out Main
+javac -d out/birds -sourcepath src src/birds/BirdSystemMain.java
+java -cp out/birds birds.BirdSystemMain
 ```
 
-`-cp out` indica dónde buscar las clases compiladas.
+### Sistema de trabajo
 
-Salida esperada del proyecto inicial:
+```sh
+javac -d out/work -sourcepath src src/work/WorkSystemMain.java
+java -cp out/work work.WorkSystemMain
+```
+
+### OMS y demás ejemplos
+
+```sh
+javac -d out/OMS -sourcepath src src/OMS/Main.java
+java -cp out/OMS OMS.Main
+```
+
+Los puntos de entrada usan los paquetes `birds`, `work` y `OMS`; `-sourcepath src` permite resolver los fuentes de cada paquete.
+
+La aplicación principal conserva los ejemplos de notificación y procesa tres pedidos:
 
 ```text
-INVOICE A01 | total cents=9500 | collected cents=9500
+Processing order: Order #12345
+Sending email: Order processed: Order #12345
+Processing order: Order #67890
+Sending SMS: Order processed: Order #67890
+InVOICEA01 | total cents=9500 | collected cents=9500
 EMAIL: Order confirmed: A01
-INVOICE A02 | total cents=18000 | collected cents=0
+InVOICEA02 | total cents=18000 | collected cents=0
 EMAIL: Order confirmed: A02
+InVOICEA03 | total cents=8000 | collected cents=8000
+EMAIL: Order confirmed: A03
 ```
 
 | Pedido | Cliente | Valor original | Descuento | Total | Cobrado inmediatamente |
 |---|---|---:|---:|---:|---:|
 | A01 | Regular | $100 | 5 % | $95 | $95 |
 | A02 | Premium | $200 | 10 % | $180 | $0 |
+| A03 | VIP | $100 | 20 % | $80 | $80 |
 
 Los importes se manejan en centavos enteros para evitar los problemas de representación binaria de `double`. El pedido A02 utiliza pago diferido: su total es $180, pero no se cobra inmediatamente.
 
 ## 4. Compilación y ejecución de pruebas de regresión
 
-Después de compilar la aplicación, compila las pruebas:
+Compila las pruebas del sistema de pedidos contra sus fuentes y clases:
 
 ```sh
-javac -cp out -d out -sourcepath src test/OrderManagementTest.java
+javac -cp out/OMS -d out/OMS -sourcepath src test/OMS/OrderManagementTest.java
 ```
 
 Ejecuta las pruebas:
 
 ```sh
-java -cp out OrderManagementTest
+java -cp out/OMS OMS.OrderManagementTest
 ```
 
 La clase `OrderManagementTest` utiliza Java puro. Cada comprobación exitosa imprime `PASS`; una comprobación fallida lanza `AssertionError` y detiene la ejecución. No requiere JUnit ni activar `-ea`.
@@ -86,29 +96,29 @@ La clase `OrderManagementTest` utiliza Java puro. Cada comprobación exitosa imp
 Para verificar las políticas de descuento REGULAR, PREMIUM, OTHER y VIP (10000 centavos -> 8000 centavos para VIP), compila y ejecuta la comprobación adicional:
 
 ```sh
-javac -cp out -d out -sourcepath src test/DiscountPolicyTest.java
-java -cp out DiscountPolicyTest
+javac -cp out/OMS -d out/OMS -sourcepath src test/OMS/DiscountPolicyTest.java
+java -cp out/OMS OMS.DiscountPolicyTest
 ```
 
 Para comprobar el contrato de pagos inmediato y diferido, incluyendo el procesamiento, almacenamiento, factura y notificación de ambos pedidos:
 
 ```sh
-javac -cp out -d out -sourcepath src test/PaymentContractTest.java
-java -cp out PaymentContractTest
+javac -cp out/OMS -d out/OMS -sourcepath src test/OMS/PaymentContractTest.java
+java -cp out/OMS OMS.PaymentContractTest
 ```
 
 Para comprobar descuentos, pagos y notificaciones por correo de REGULAR, PREMIUM diferido y VIP, incluyendo sus facturas:
 
 ```sh
-javac -cp out -d out -sourcepath src test/OrderNotificationTest.java
-java -cp out OrderNotificationTest
+javac -cp out/OMS -d out/OMS -sourcepath src test/OMS/OrderNotificationTest.java
+java -cp out/OMS OMS.OrderNotificationTest
 ```
 
 Para comprobar la sustitución entre los repositorios en memoria y ordenado, incluyendo el resultado null para pedidos inexistentes:
 
 ```sh
-javac -cp out -d out -sourcepath src test/OrderRepositoryTest.java
-java -cp out OrderRepositoryTest
+javac -cp out/OMS -d out/OMS -sourcepath src test/OMS/OrderRepositoryTest.java
+java -cp out/OMS OMS.OrderRepositoryTest
 ```
 
 | Prueba | Comportamiento esperado |
@@ -264,7 +274,7 @@ git diff
 Por ejemplo, después de separar la facturación en la aplicación guiada del recurso SRP:
 
 ```sh
-git add src/InvoiceGenerator.java src/OrderService.java README.md
+git add src/OMS/InvoiceGenerator.java src/OMS/OrderService.java README.md
 git diff --staged
 git commit -m "refactor: extract invoice generation"
 git push origin main
