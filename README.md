@@ -27,19 +27,21 @@ comportamiento funcional.
 
 ## 4. Verificación funcional
 
-| Comprobación | Resultado (PASS / FAIL) |
-|--------------|-------------------------|
-| Compilación y ejecución | |
-| Ocho pruebas de regresión originales | |
-| Descuento VIP del 20 % | |
-| Pago inmediato y diferido | |
-| Generación de facturas y notificaciones | |
-| Funcionamiento con un repositorio alternativo | |
+La verificación funcional de esta tabla corresponde únicamente al sistema OMS. Los sistemas de aves y trabajadores no forman parte de estas pruebas. Los comandos reproducibles están en `GUIA_EJECUCION.md`.
+
+| Comprobación OMS | Resultado |
+|------------------|-----------|
+| Compilación y ejecución de `OMS.Main` | PASS |
+| Ocho comprobaciones de regresión originales (`OrderManagementTest`) | PASS (8/8) |
+| Descuentos REGULAR (5 %), PREMIUM (10 %), OTHER (0 %) y VIP (20 %) | PASS |
+| Cobro inmediato con tarjeta y pago diferido sin cobro inmediato | PASS |
+| Pedido almacenado y consulta por identificador; pedido inexistente | PASS |
+| Facturas y confirmaciones por correo para los pedidos procesados | PASS |
+| Sustitución de `MemoryOrderRepository` por `SortedOrderRepository` sin cambiar `OrderService` | PASS |
 
 ## 5. Conclusión grupal
 
-Explica brevemente cuál fue la mejora de diseño más significativa
-del proyecto y por qué.
+Como equipo, concluimos que la mejora más significativa fue separar la lógica de negocio de los detalles de políticas, pagos, notificaciones y almacenamiento. Los contratos pequeños y explícitos permiten extender y sustituir esas capacidades sin reescribir la coordinación de pedidos. La ejecución de OMS y las pruebas —incluidos VIP, pago diferido y repositorio alternativo— muestran que es posible mejorar la estructura conservando el comportamiento esperado.
 
 Máximo 100 palabras.
 
@@ -76,3 +78,21 @@ Cada carpeta tiene su propio punto de entrada. Las clases de inicio tienen nombr
 13. Si OrderProcessor declara un atributo de tipo NotificationService, pero crea internamente una instancia de EmailService, ¿ha eliminado completamente su dependencia concreta? Justifica tu respuesta.
 14. ¿Cuál es la diferencia entre el principio DIP y la técnica de inyección de dependencias?
 15. ¿Cómo contribuye DIP a facilitar las pruebas unitarias de software?
+
+### Respuestas
+
+1. Porque coordinaba el procesamiento de pedidos y además generaba facturas y enviaba notificaciones; esos motivos de cambio son independientes.
+2. `InvoiceGenerator`, que concentra la generación y el formato de las facturas.
+3. No. Una clase puede tener varios métodos y seguir teniendo una sola responsabilidad cohesiva; SRP se refiere a tener un único motivo de cambio, no a limitar el número de métodos.
+4. Porque el procesador original seleccionaba el comportamiento con lógica condicional acoplada a los tipos conocidos; añadir otro tipo requería modificar esa lógica estable.
+5. El consumidor programa contra un contrato común y cada implementación aporta su comportamiento. Así puede añadirse una nueva modalidad compatible sin cambiar el código que coordina el procesamiento.
+6. No. Un `if` o `switch` puede ser apropiado para una decisión local; hay una tensión con OCP cuando para cada nueva variante se debe editar repetidamente la lógica central que debería permanecer estable.
+7. Porque `Penguin` heredaba una capacidad de vuelo que no puede cumplir. El subtipo no conserva las expectativas que el consumidor tiene del tipo base.
+8. `instanceof` solo desplaza la selección de tipos al consumidor y lo obliga a conocer subtipos; no corrige el contrato de herencia incoherente.
+9. Incumple la poscondición del contrato: para una entrada válida, el subtipo devuelve un resultado fuera del rango garantizado.
+10. Porque el contrato inicial agrupaba operaciones de correo, SMS y push, aunque algunas implementaciones y consumidores solo podían soportar o necesitaban correo.
+11. `WorkManager` depende únicamente de la capacidad `work()` que utiliza, sin acoplarse a operaciones adicionales de `Worker`; cualquier implementación de `Workable` compatible puede sustituirlo.
+12. No. La cantidad de métodos por sí sola no determina una violación; la interfaz es adecuada si sus operaciones forman un contrato cohesivo para sus consumidores.
+13. No. Aunque el atributo tenga tipo `NotificationService`, crear `EmailService` internamente mantiene el acoplamiento a la implementación concreta y evita sustituirla desde fuera.
+14. DIP es el principio de diseño: los componentes de alto nivel y bajo nivel deben depender de abstracciones. La inyección de dependencias es una técnica para proporcionar esas dependencias desde el exterior.
+15. Permite inyectar dobles o implementaciones alternativas del contrato, aislar el componente bajo prueba y verificar sus resultados sin depender de un mecanismo concreto de almacenamiento.
