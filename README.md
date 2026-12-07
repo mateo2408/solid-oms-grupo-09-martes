@@ -19,7 +19,7 @@ comportamiento funcional.
 
 | Principio | Violación identificada | Solución implementada | Beneficio obtenido |
 |-----------|------------------------|-----------------------|--------------------|
-| SRP       | OrderService contiene la lógica de generación de facturas.|Se trasladó esta responsabilidad a InvoiceGenerator.|El formato de las facturas puede cambiar sin modificar OrderService.|
+| SRP       | OrderService coordinaba pedidos y también generaba facturas y componía/enviaba notificaciones, responsabilidades con razones de cambio distintas.|La generación de facturas se trasladó a InvoiceGenerator y la composición/envío de notificaciones a OrderNotificationService; OrderService conserva la coordinación del procesamiento.|El formato de factura y los mensajes o canales de notificación pueden cambiar sin modificar OrderService ni afectar el flujo de pedidos.|
 | OCP       |                        |                       |                    |
 | LSP       |                        |                       |                    |
 | ISP       |                        |                       |                    |
