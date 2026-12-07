@@ -1,7 +1,7 @@
 public class OrderNotificationService {
-    private final NotificationService notifications;
+    private final EmailNotificationChannel notifications;
 
-    public OrderNotificationService(NotificationService notifications) {
+    public OrderNotificationService(EmailNotificationChannel notifications) {
         this.notifications = notifications;
     }
 

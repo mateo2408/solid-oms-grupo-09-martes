@@ -97,6 +97,13 @@ javac -cp out -d out -sourcepath src test/PaymentContractTest.java
 java -cp out PaymentContractTest
 ```
 
+Para comprobar descuentos, pagos y notificaciones por correo de REGULAR, PREMIUM diferido y VIP, incluyendo sus facturas:
+
+```sh
+javac -cp out -d out -sourcepath src test/OrderNotificationTest.java
+java -cp out OrderNotificationTest
+```
+
 | Prueba | Comportamiento esperado |
 |---|---|
 | Regular discount | Total de 9500 centavos |
