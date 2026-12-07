@@ -1,3 +1,8 @@
-public class CreditCardPayment extends Payment {
-    public long pay(long amountCents) { return amountCents; }
+class CreditCardPayment implements PaymentMethod {
+
+    public void process(double amount) {
+        System.out.println(
+                "Processing Credit Card payment of $" + amount
+        );
+    }
 }

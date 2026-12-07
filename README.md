@@ -3,7 +3,7 @@
 
 ## 1. Información del equipo
 
-- Grupo:
+- Grupo: 9
 - Integrantes:
   - Martin Burga
   - Mateo Cisneros
@@ -49,3 +49,11 @@ Consultar el archivo GUIA_EJECUCION.md.
 
 Si la refactorización requiere cambios en los comandos de
 compilación o ejecución, actualizar dicho archivo.
+
+## 7. Preguntas
+1. ¿Por qué OrderService incumplía SRP, aunque funcionaba correctamente?
+2. ¿Qué clase debería modificarse ahora para cambiar el formato de una factura?
+3. ¿Una clase con varios métodos necesariamente incumple SRP? Justifica tu respuesta.
+4. ¿Por qué el procesador original dificulta la extensión?
+5. ¿Cómo ayuda el polimorfismo a incorporar nuevos métodos? 
+6. ¿Todo if o switch implica una violación de OCP? Justifica.
