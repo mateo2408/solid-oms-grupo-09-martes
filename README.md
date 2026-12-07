@@ -60,3 +60,6 @@ compilación o ejecución, actualizar dicho archivo.
 7. Por qué Penguin incumple LSP aunque Java permita la herencia?
 8. ¿Por qué instanceof no corrige el problema de diseño del ejemplo?
 9. Si una operación garantiza devolver un valor no negativo y un subtipo devuelve un valor negativo para una entrada válida, ¿qué parte del contrato incumple?
+10. ¿Por qué el código inicial incumple ISP aunque el programa funcione correctamente?
+11. Si WorkManager solamente utiliza work(), ¿qué beneficio obtiene al depender de Workable en lugar de Worker?
+12. ¿Una interfaz que contiene cinco métodos necesariamente incumple ISP? Justifica tu respuesta.
