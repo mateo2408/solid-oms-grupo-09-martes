@@ -23,124 +23,59 @@ git --version
 
 Si `javac` no está disponible, comprueba que tienes un JDK instalado y configurado en PATH.
 
-## 2. Compilación y ejecución de los tres sistemas
+## 2. Parte 1: OMS
 
-Cada carpeta contiene un sistema independiente y su propio punto de entrada; compílalos en directorios de salida separados:
-
-```sh
-mkdir -p out/birds out/work out/OMS
-```
-
-### Sistema de aves
+Desde la raíz del proyecto, crea el directorio de salida, compila el sistema de pedidos y ejecuta su punto de entrada:
 
 ```sh
-javac -d out/birds -sourcepath src src/birds/BirdSystemMain.java
-java -cp out/birds birds.BirdSystemMain
-```
-
-### Sistema de trabajo
-
-```sh
-javac -d out/work -sourcepath src src/work/WorkSystemMain.java
-java -cp out/work work.WorkSystemMain
-```
-
-### OMS y demás ejemplos
-
-```sh
+mkdir -p out/OMS
 javac -d out/OMS -sourcepath src src/OMS/Main.java
 java -cp out/OMS OMS.Main
 ```
 
-Los puntos de entrada usan los paquetes `birds`, `work` y `OMS`; `-sourcepath src` permite resolver los fuentes de cada paquete.
+La clase principal pertenece al paquete `OMS`, por eso se ejecuta como `OMS.Main`. La salida incluye los ejemplos de notificación, las facturas y confirmaciones por correo de los pedidos A01, A02 y A03. Los importes se expresan en centavos enteros; A02 tiene pago diferido y no se cobra inmediatamente.
 
-La aplicación principal conserva los ejemplos de notificación y procesa tres pedidos:
-
-```text
-Processing order: Order #12345
-Sending email: Order processed: Order #12345
-Processing order: Order #67890
-Sending SMS: Order processed: Order #67890
-InVOICEA01 | total cents=9500 | collected cents=9500
-EMAIL: Order confirmed: A01
-InVOICEA02 | total cents=18000 | collected cents=0
-EMAIL: Order confirmed: A02
-InVOICEA03 | total cents=8000 | collected cents=8000
-EMAIL: Order confirmed: A03
-```
-
-| Pedido | Cliente | Valor original | Descuento | Total | Cobrado inmediatamente |
-|---|---|---:|---:|---:|---:|
-| A01 | Regular | $100 | 5 % | $95 | $95 |
-| A02 | Premium | $200 | 10 % | $180 | $0 |
-| A03 | VIP | $100 | 20 % | $80 | $80 |
-
-Los importes se manejan en centavos enteros para evitar los problemas de representación binaria de `double`. El pedido A02 utiliza pago diferido: su total es $180, pero no se cobra inmediatamente.
-
-## 4. Compilación y ejecución de pruebas de regresión
-
-Compila las pruebas del sistema de pedidos contra sus fuentes y clases:
+Para compilar todas las pruebas de OMS:
 
 ```sh
-javac -cp out/OMS -d out/OMS -sourcepath src test/OMS/OrderManagementTest.java
+javac -cp out/OMS -d out/OMS -sourcepath src test/OMS/*.java
 ```
 
-Ejecuta las pruebas:
+Ejecuta cada comprobación:
 
 ```sh
 java -cp out/OMS OMS.OrderManagementTest
-```
-
-La clase `OrderManagementTest` utiliza Java puro. Cada comprobación exitosa imprime `PASS`; una comprobación fallida lanza `AssertionError` y detiene la ejecución. No requiere JUnit ni activar `-ea`.
-
-Para verificar las políticas de descuento REGULAR, PREMIUM, OTHER y VIP (10000 centavos -> 8000 centavos para VIP), compila y ejecuta la comprobación adicional:
-
-```sh
-javac -cp out/OMS -d out/OMS -sourcepath src test/OMS/DiscountPolicyTest.java
 java -cp out/OMS OMS.DiscountPolicyTest
-```
-
-Para comprobar el contrato de pagos inmediato y diferido, incluyendo el procesamiento, almacenamiento, factura y notificación de ambos pedidos:
-
-```sh
-javac -cp out/OMS -d out/OMS -sourcepath src test/OMS/PaymentContractTest.java
 java -cp out/OMS OMS.PaymentContractTest
-```
-
-Para comprobar descuentos, pagos y notificaciones por correo de REGULAR, PREMIUM diferido y VIP, incluyendo sus facturas:
-
-```sh
-javac -cp out/OMS -d out/OMS -sourcepath src test/OMS/OrderNotificationTest.java
 java -cp out/OMS OMS.OrderNotificationTest
-```
-
-Para comprobar la sustitución entre los repositorios en memoria y ordenado, incluyendo el resultado null para pedidos inexistentes:
-
-```sh
-javac -cp out/OMS -d out/OMS -sourcepath src test/OMS/OrderRepositoryTest.java
 java -cp out/OMS OMS.OrderRepositoryTest
 ```
 
-| Prueba | Comportamiento esperado |
-|---|---|
-| Regular discount | Total de 9500 centavos |
-| Premium discount | Total de 18000 centavos |
-| No discount | Total sin descuento de 10000 centavos |
-| Immediate payment | Cobro de 9500 centavos |
-| Deferred payment | Cobro inmediato de 0 centavos |
-| Stored regular order | Pedido regular recuperable |
-| Stored deferred order | Pedido diferido recuperable |
-| Unknown order | Resultado nulo para un pedido inexistente |
+`OrderManagementTest` conserva las ocho comprobaciones originales. Las demás verifican los descuentos REGULAR, PREMIUM, OTHER y VIP; los contratos de pago; facturas y notificaciones; y la sustitución entre repositorios. Una comprobación exitosa imprime `PASS`; un fallo detiene la ejecución con `AssertionError`. No se requiere JUnit ni activar `-ea`.
 
-Al finalizar correctamente, aparece:
+## 3. Parte 2: Sistema de aves
 
-```text
-Passed: 8
+Compila y ejecuta el sistema de aves de forma independiente:
+
+```sh
+mkdir -p out/birds
+javac -d out/birds -sourcepath src src/birds/BirdSystemMain.java
+java -cp out/birds birds.BirdSystemMain
 ```
 
-También se imprimen las facturas y notificaciones correspondientes a los pedidos de prueba.
+El punto de entrada muestra las aves y ejecuta el comportamiento de vuelo únicamente para las aves que pueden volar.
 
-**Importante:** las pruebas de regresión verifican el comportamiento funcional cubierto por las comprobaciones, no certifican el cumplimiento de SOLID. La calidad del diseño se evalúa mediante revisión del código y justificación técnica.
+## 4. Parte 3: Sistema de trabajo
+
+Compila y ejecuta el sistema de trabajo de forma independiente:
+
+```sh
+mkdir -p out/work
+javac -d out/work -sourcepath src src/work/WorkSystemMain.java
+java -cp out/work work.WorkSystemMain
+```
+
+El punto de entrada demuestra la asignación de trabajo y la capacidad de alimentación para los tipos de trabajador que la soportan.
 
 ## 5. Configuración inicial de Git y GitHub
 
@@ -274,7 +209,7 @@ git diff
 Por ejemplo, después de separar la facturación en la aplicación guiada del recurso SRP:
 
 ```sh
-git add src/OMS/InvoiceGenerator.java src/OMS/OrderService.java README.md
+git add src/InvoiceGenerator.java src/OrderService.java README.md
 git diff --staged
 git commit -m "refactor: extract invoice generation"
 git push origin main
