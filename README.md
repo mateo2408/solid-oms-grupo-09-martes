@@ -63,3 +63,6 @@ compilación o ejecución, actualizar dicho archivo.
 10. ¿Por qué el código inicial incumple ISP aunque el programa funcione correctamente?
 11. Si WorkManager solamente utiliza work(), ¿qué beneficio obtiene al depender de Workable en lugar de Worker?
 12. ¿Una interfaz que contiene cinco métodos necesariamente incumple ISP? Justifica tu respuesta.
+13. Si OrderProcessor declara un atributo de tipo NotificationService, pero crea internamente una instancia de EmailService, ¿ha eliminado completamente su dependencia concreta? Justifica tu respuesta.
+14. ¿Cuál es la diferencia entre el principio DIP y la técnica de inyección de dependencias?
+15. ¿Cómo contribuye DIP a facilitar las pruebas unitarias de software?

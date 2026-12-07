@@ -2,15 +2,20 @@ public class Main {
 
     public static void main(String[] args) {
 
-        HumanWorker human = new HumanWorker();
-        RobotWorker robot = new RobotWorker();
+        NotificationService emailService =
+                new EmailService();
 
-        WorkManager workManager = new WorkManager();
-        MealManager mealManager = new MealManager();
+        NotificationService smsService =
+                new SmsService();
 
-        workManager.assignWork(human);
-        mealManager.provideMeal(human);
+        OrderProcessor emailProcessor =
+                new OrderProcessor(emailService);
 
-        workManager.assignWork(robot);
+        OrderProcessor smsProcessor =
+                new OrderProcessor(smsService);
+
+        emailProcessor.processOrder("Order #12345");
+
+        smsProcessor.processOrder("Order #67890");
     }
 }
