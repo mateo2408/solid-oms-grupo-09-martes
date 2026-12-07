@@ -90,6 +90,13 @@ javac -cp out -d out -sourcepath src test/DiscountPolicyTest.java
 java -cp out DiscountPolicyTest
 ```
 
+Para comprobar el contrato de pagos inmediato y diferido, incluyendo el procesamiento, almacenamiento, factura y notificación de ambos pedidos:
+
+```sh
+javac -cp out -d out -sourcepath src test/PaymentContractTest.java
+java -cp out PaymentContractTest
+```
+
 | Prueba | Comportamiento esperado |
 |---|---|
 | Regular discount | Total de 9500 centavos |
