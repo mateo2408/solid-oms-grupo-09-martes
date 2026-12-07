@@ -17,5 +17,10 @@ public class Main {
         emailProcessor.processOrder("Order #12345");
 
         smsProcessor.processOrder("Order #67890");
+
+        OrderService orderService = new OrderService(new MemoryOrderRepository());
+        orderService.processOrder(
+                new Order("A01", 10000, "REGULAR"),
+                new CreditCardPayment());
     }
 }

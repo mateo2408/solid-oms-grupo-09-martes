@@ -1,17 +1,17 @@
 import java.util.Objects;
 
 public class OrderService {
-    private final MemoryOrderRepository repository;
+    private final OrderRepository repository;
     private final DiscountCalculator discounts;
     private final OrderNotificationService notifications;
     private final InvoiceGenerator invoices;
 
-    public OrderService() {
-        this(new DiscountCalculator());
+    public OrderService(OrderRepository repository) {
+        this(repository, new DiscountCalculator());
     }
 
-    public OrderService(DiscountCalculator discounts) {
-        this.repository = new MemoryOrderRepository();
+    public OrderService(OrderRepository repository, DiscountCalculator discounts) {
+        this.repository = Objects.requireNonNull(repository, "repository");
         this.discounts = Objects.requireNonNull(discounts, "discounts");
         this.notifications = new OrderNotificationService(new EmailNotification());
         this.invoices = new InvoiceGenerator();

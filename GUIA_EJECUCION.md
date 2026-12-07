@@ -104,6 +104,13 @@ javac -cp out -d out -sourcepath src test/OrderNotificationTest.java
 java -cp out OrderNotificationTest
 ```
 
+Para comprobar la sustitución entre los repositorios en memoria y ordenado, incluyendo el resultado null para pedidos inexistentes:
+
+```sh
+javac -cp out -d out -sourcepath src test/OrderRepositoryTest.java
+java -cp out OrderRepositoryTest
+```
+
 | Prueba | Comportamiento esperado |
 |---|---|
 | Regular discount | Total de 9500 centavos |

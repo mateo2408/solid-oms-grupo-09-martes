@@ -10,7 +10,7 @@ public class PaymentContractTest {
     }
 
     public static void main(String[] args) {
-        OrderService service = new OrderService();
+        OrderService service = new OrderService(new MemoryOrderRepository());
         Order cardOrder = new Order("PAY-CARD", 10000, "OTHER");
         Order deferredOrder = new Order("PAY-DEFERRED", 10000, "OTHER");
 

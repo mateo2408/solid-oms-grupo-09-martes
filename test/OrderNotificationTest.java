@@ -19,7 +19,7 @@ public class OrderNotificationTest {
                 new PremiumDiscountPolicy(),
                 new OtherDiscountPolicy(),
                 new VipDiscountPolicy());
-        OrderService service = new OrderService(discounts);
+        OrderService service = new OrderService(new MemoryOrderRepository(), discounts);
         Order regular = new Order("A01", 10000, "REGULAR");
         Order premium = new Order("A02", 20000, "PREMIUM");
         Order vip = new Order("A03", 10000, "VIP");
